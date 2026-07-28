@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Recipe {
+  id            String       @id @default(cuid())
+  title         String
+  description   String       @default("")
+  sourceUrl     String?
+  tags          String       @default("") // comma-separated tag list
+  baseServings  Int          @default(4)
+  notes         String       @default("")
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  ingredients   Ingredient[]
+  steps         Step[]
+}
+
+model Ingredient {
+  id       String  @id @default(cuid())
+  recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipeId String
+  name     String
+  amount   Float
+  unit     String? // g/kg/ml/l/tsp/tbsp/cup/fl_oz/oz/lb/pinch/none
+  position Int     @default(0)
+}
+
+model Step {
+  id           String  @id @default(cuid())
+  recipe       Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipeId     String
+  title        String
+  content      String // may reference ingredients inline as {ingredientId}
+  timerSeconds Int?
+  position     Int     @default(0)
+}
